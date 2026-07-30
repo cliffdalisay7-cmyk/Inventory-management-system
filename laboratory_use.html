@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SANHS Lab - Student Kiosk</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f6f9; }
+        .navbar-custom { background-color: #1d3557; color: white; }
+        .item-card { transition: transform 0.2s; cursor: pointer; }
+        .item-card:hover { transform: scale(1.03); border-color: #457b9d; }
+        #scanner-container { display: none; background: black; height: 300px; border-radius: 10px; position: relative; }
+        .scan-line { width: 100%; height: 2px; background: red; position: absolute; animation: scan 2s infinite; }
+        @keyframes scan { 0% { top: 10%; } 100% { top: 90%; } }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-custom p-3 shadow-sm mb-4">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1 fw-bold text-white">🔬 SANHS Laboratory Use</span>
+            <button class="btn btn-outline-light btn-sm" onclick="window.location.href='welcome.html'">Back to Home</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h4 class="mb-4 text-muted">Available Items for Borrowing</h4>
+        
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <input type="text" class="form-control" placeholder="Search for tools, equipment, or chemicals...">
+            </div>
+            <div class="col-md-4">
+                <select class="form-select">
+                    <option>All Categories</option>
+                    <option>Tools</option>
+                    <option>Equipment</option>
+                    <option>Chemicals/Solutions</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="card item-card shadow-sm h-100" onclick="showItemDetails('Microscope', 'Equipment', 'Cabinet A, Shelf 2', 'N/A')">
+                    <div class="card-body text-center py-4">
+                        <h1 class="display-4">🔬</h1>
+                        <h5 class="fw-bold mt-3">Microscope</h5>
+                        <span class="badge bg-primary">Equipment</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card item-card shadow-sm h-100" onclick="showItemDetails('Hydrochloric Acid (HCl)', 'Chemical', 'Storage Room B, Rack 1', 'October 2027')">
+                    <div class="card-body text-center py-4">
+                        <h1 class="display-4">🧪</h1>
+                        <h5 class="fw-bold mt-3">Hydrochloric Acid</h5>
+                        <span class="badge bg-danger">Chemical</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="card item-card shadow-sm h-100" onclick="showItemDetails('Glass Beaker 250ml', 'Tools', 'Cabinet C, Shelf 1', 'N/A')">
+                    <div class="card-body text-center py-4">
+                        <h1 class="display-4">🥛</h1>
+                        <h5 class="fw-bold mt-3">Glass Beaker</h5>
+                        <span class="badge bg-success">Tools</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="itemModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-light border-0">
+                    <h5 class="modal-title fw-bold" id="modalItemName">Item Name</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <ul class="list-group list-group-flush mb-4">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <strong>Category:</strong> <span id="modalCategory">---</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <strong>Location:</strong> <span id="modalLocation" class="text-primary fw-bold">---</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <strong>Expiration Date:</strong> <span id="modalExpiration">---</span>
+                        </li>
+                    </ul>
+
+                    <div id="scanner-container" class="w-100 mb-3 overflow-hidden">
+                        <div class="scan-line"></div>
+                        <p class="text-white text-center mt-5 pt-5">Camera Feed Here...<br><small>Scanning QR Code...</small></p>
+                    </div>
+
+                    <button class="btn btn-primary w-100 py-2 fw-bold" id="btnScanAction" onclick="activateScanner()">
+                        📷 Locate & Scan QR to Borrow
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Punan ang Modal ng impormasyon
+        function showItemDetails(name, category, location, expiration) {
+            document.getElementById('modalItemName').innerText = name;
+            document.getElementById('modalCategory').innerText = category;
+            document.getElementById('modalLocation').innerText = location;
+            document.getElementById('modalExpiration').innerText = expiration;
+            
+            // Reset Scanner View
+            document.getElementById('scanner-container').style.display = 'none';
+            document.getElementById('btnScanAction').style.display = 'block';
+
+            // Ipakita ang Modal
+            var myModal = new bootstrap.Modal(document.getElementById('itemModal'));
+            myModal.show();
+        }
+
+        // Buhayin ang "Camera" Scanner
+        function activateScanner() {
+            document.getElementById('btnScanAction').style.display = 'none';
+            document.getElementById('scanner-container').style.display = 'block';
+            
+            // Note: Ito ay simulation muna. Dito papasok ang totoong web-cam library mamaya.
+            setTimeout(() => {
+                alert("QR Scanned Successfully!\nItem borrowed exactly at: " + new Date().toLocaleTimeString());
+                var modal = bootstrap.Modal.getInstance(document.getElementById('itemModal'));
+                modal.hide();
+            }, 3000); // Magkukunwaring na-scan pagkatapos ng 3 segundo
+        }
+    </script>
+</body>
+</html>
